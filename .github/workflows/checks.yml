@@ -1,0 +1,41 @@
+# Tests, a type check and lint, run on GitHub for every push and every pull
+# request. Nothing runs until this file is on GitHub. The same commands work
+# locally; see "Checks" in README.md.
+name: Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Tests, type check and lint (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version the game supports, and a current one.
+        python: ['3.9', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      # The extra index has a CPU-only PyTorch, a much smaller download.
+      - run: python -m pip install -e ".[dev,train]" --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: python -m playwright install --with-deps --only-shell chromium
+      - run: python -m pytest -q
+      - run: python -m mypy
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
