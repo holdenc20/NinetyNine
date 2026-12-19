@@ -1,0 +1,58 @@
+# Opens an issue for each new file in tasks/. See README.md on this branch.
+name: Tasks to issues
+
+on:
+  push:
+    branches: [tasks]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: tasks-to-issues
+
+jobs:
+  issues:
+    name: Open issues
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: tasks
+      - name: Open an issue for each new task
+        run: |
+          touch created.tsv
+          gh issue list --state all --limit 1000 --json number,body > /tmp/issues.json
+          for file in tasks/*.md; do
+            [ -e "$file" ] || continue
+            if cut -f1 created.tsv | grep -qxF "$file"; then continue; fi
+            marker="<!-- $file -->"
+            # An earlier run may have opened it and then failed to record it.
+            number=$(jq -r --arg m "$marker" \
+              '[.[] | select(.body | contains($m))][0].number // empty' /tmp/issues.json)
+            if [ -z "$number" ]; then
+              title=$(head -n 1 "$file" | sed 's/^# //')
+              { tail -n +3 "$file"; echo; echo "$marker"; } > /tmp/body.md
+              url=$(gh issue create --title "$title" --body-file /tmp/body.md)
+              number=${url##*/}
+            fi
+            printf '%s\t%s\n' "$file" "$number" >> created.tsv
+          done
+      - name: Record the issue numbers
+        if: always()
+        run: |
+          git add created.tsv
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Record issue numbers"
+          for attempt in 1 2 3; do
+            git pull -q --rebase origin tasks && git push -q origin HEAD:tasks && exit 0
+            sleep 3
+          done
+          exit 1
