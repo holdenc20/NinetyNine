@@ -269,7 +269,7 @@ def test_the_levels_are_in_order_of_strength():
     for better, worse, deals in (
         (EasyBot(1), RandomBot(2), 300),
         (MediumBot(), EasyBot(1), 300),
-        (HardBot(3, bid_deals=30, bid_options=14, play_deals=40), MediumBot(), 80),
+        (HardBot(3, bid_deals=20, bid_options=10, play_deals=30), MediumBot(), 160),
     ):
         tally = compare(better, worse, deals, seed=21)
         assert tally.edge > 3 * tally.edge_error, (better, tally.edge, tally.edge_error)
