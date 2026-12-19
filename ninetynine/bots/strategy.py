@@ -26,8 +26,13 @@ PLAIN_WORTH = (-0.11, -0.12, -0.12, -0.08, -0.05, -0.02, 0.03, 0.12, 0.23, 0.37,
 _TRUMP_WIN = tuple(0.92**higher for higher in range(13))
 _PLAIN_WIN = tuple(0.52 * 0.46**higher for higher in range(13))
 
+# In hundredths, as whole numbers. Python 3.12 changed how sum() rounds floats,
+# which was enough to change a bid made from the same cards.
 _WORTH = tuple(
-    tuple((TRUMP_WORTH if card // 13 == trump else PLAIN_WORTH)[card % 13] for card in range(52))
+    tuple(
+        round(100 * (TRUMP_WORTH if card // 13 == trump else PLAIN_WORTH)[card % 13])
+        for card in range(52)
+    )
     for trump in range(4)
 )
 _WIN = tuple(
@@ -39,18 +44,18 @@ _WIN = tuple(
 def estimate_tricks(kept: int, trump: int) -> float:
     """Roughly how many tricks ten kept cards should take."""
     worth = _WORTH[trump]
-    return sum(worth[card] for card in cards_in(kept))
+    return sum(worth[card] for card in cards_in(kept)) / 100
 
 
-def rank_bids(hand: int, trump: int) -> list[tuple[float, tuple[int, ...]]]:
+def rank_bids(hand: int, trump: int) -> list[tuple[int, tuple[int, ...]]]:
     """Every possible bid, closest match between its value and the tricks
     the remaining cards should take first."""
     worth = _WORTH[trump]
     cards = cards_in(hand)
     total = sum(worth[card] for card in cards)
-    ranked: list[tuple[float, tuple[int, ...]]] = [
+    ranked: list[tuple[int, tuple[int, ...]]] = [
         (
-            abs(a // 13 + b // 13 + c // 13 - (total - worth[a] - worth[b] - worth[c])),
+            abs(100 * (a // 13 + b // 13 + c // 13) - (total - worth[a] - worth[b] - worth[c])),
             (a, b, c),
         )
         for a, b, c in combinations(cards, 3)

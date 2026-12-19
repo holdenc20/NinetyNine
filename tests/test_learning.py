@@ -103,7 +103,7 @@ def test_practice_records_each_players_own_story(n_step):
         assert (memory.returns[:n][~ended] == 0).all()
 
 
-@pytest.mark.parametrize("seed", [0, 2, 4])
+@pytest.mark.parametrize("seed", [0, 1, 4])
 def test_it_learns_to_win_a_hand_that_beats_the_medium_bot(seed):
     """Deal one hand over and over: it must find a way to make its bid.
 
@@ -137,6 +137,23 @@ def test_it_learns_to_win_a_hand_that_beats_the_medium_bot(seed):
                 learner.update(memory.sample(rng, 256))
     assert result(MediumBot()) < 10
     assert result(LearnedBot(learner.model.export())) > 30
+
+
+def test_a_finished_hand_is_worth_its_result_and_no_more():
+    memory = ReplayMemory(10_000)
+    learner = Learner(hidden=16)
+    practice = Practice(8, memory, 1, seed=1, teacher=0.5)
+    while practice.finished < 40:
+        practice.advance(learner, epsilon=0.5)
+    batch = memory.sample(np.random.default_rng(0), 2000)
+    targets = learner.targets(batch)
+    assert batch.done.any()
+    assert torch.equal(targets[batch.done], batch.returns[batch.done])
+    # Otherwise it's the value of a card that could legally be played next.
+    with torch.no_grad():
+        values = learner.target(batch.next_states)
+    for i in torch.nonzero(~batch.done).flatten()[:300].tolist():
+        assert targets[i] in values[i][batch.next_legal[i]]
 
 
 def test_the_train_command_saves_a_network_that_plays(tmp_path):

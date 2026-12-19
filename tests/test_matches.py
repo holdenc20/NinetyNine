@@ -8,7 +8,7 @@ import pytest
 from helpers import RANK_ORDER, play_and_log, referee
 
 from ninetynine.arena import compare, play_match
-from ninetynine.bots import EasyBot, HardBot, MediumBot, RandomBot, make_bot
+from ninetynine.bots import EasyBot, HardBot, MediumBot, RandomBot, make_bot, strategy
 from ninetynine.cards import FULL_DECK, SUIT_MASKS, cards_in, count, mask_of, parse_card
 from ninetynine.game import Hand, IllegalMove, Match, Phase
 
@@ -238,6 +238,32 @@ def test_the_hard_bot_imagines_only_deals_that_could_be_real(seed):
             hand.play(view.seat, MediumBot().choose_card(view))
 
 
+def test_the_hard_bots_fast_simulator_follows_the_same_rules():
+    """It has its own copy of trick-taking for speed. From every point of many
+    hands, it must finish them just as the real game does."""
+    rng = random.Random(9)
+    medium = MediumBot()
+    for _ in range(60):
+        hand = Hand.deal(rng, rng.randrange(3))
+        for seat in range(3):
+            hand.bid(seat, rng.sample(cards_in(hand.hands[seat]), 3))
+        predictions = []
+        while hand.phase is Phase.PLAYING:
+            predictions.append(
+                strategy.play_out(
+                    list(hand.hands),
+                    hand.bids,
+                    list(hand.won),
+                    hand.trump,
+                    hand.leader,
+                    list(hand.trick),
+                    [hand.view(seat).unseen for seat in range(3)],
+                )
+            )
+            hand.play(hand.turn, medium.choose_card(hand.view(hand.turn)))
+        assert predictions == [hand.won] * 30
+
+
 def test_the_levels_are_in_order_of_strength():
     """On the same deals, from every seat, by a margin luck can't explain."""
     for better, worse, deals in (
@@ -247,6 +273,13 @@ def test_the_levels_are_in_order_of_strength():
     ):
         tally = compare(better, worse, deals, seed=21)
         assert tally.edge > 3 * tally.edge_error, (better, tally.edge, tally.edge_error)
+
+
+def test_a_seeded_match_is_the_same_on_every_python():
+    """Recorded on 3.9. Rounding differences used to change bids on 3.12 and up."""
+    match = Match(target=1000, seed=12)
+    play_match(match, [MediumBot(), EasyBot(1), quick_hard(2)])
+    assert (len(match.results), match.scores) == (69, (1007, 691, 752))
 
 
 def test_play_match_agrees_with_the_match():
