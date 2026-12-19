@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ninety-Nine</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Ninety-Nine</h1>
+  <div class="menu">
+    <button type="button" id="rules-button">Rules</button>
+    <button type="button" id="new-button" hidden>New match</button>
+  </div>
+</header>
+
+<main id="start" hidden>
+  <h2>Bid exactly what you’ll win</h2>
+  <p>Three players, ten tricks, and a bid made with your own cards. Choose who you’re up against.</p>
+  <form id="start-form">
+    <label>Left <select name="left"></select></label>
+    <label>Right <select name="right"></select></label>
+    <label>Play to
+      <select name="target">
+        <option value="50">50 points</option>
+        <option value="100" selected>100 points</option>
+        <option value="200">200 points</option>
+      </select>
+    </label>
+    <button type="submit" class="primary">Deal</button>
+  </form>
+</main>
+
+<main id="table" hidden>
+  <section class="info" aria-label="This hand">
+    <p id="hand-number"></p>
+    <p class="trump">Trumps <strong id="trump"></strong></p>
+  </section>
+
+  <section class="players" aria-label="Players">
+    <div class="player" data-seat="1"></div>
+    <div class="player" data-seat="0"></div>
+    <div class="player" data-seat="2"></div>
+  </section>
+
+  <section id="trick" aria-label="Trick on the table">
+    <div class="slot" data-seat="1"></div>
+    <div class="slot" data-seat="0"></div>
+    <div class="slot" data-seat="2"></div>
+  </section>
+
+  <section id="result" hidden aria-label="Result of the hand"></section>
+
+  <section class="yours" aria-label="Your cards">
+    <p id="message" role="status" aria-live="polite"></p>
+    <div id="hand"></div>
+    <div class="actions">
+      <div id="bid-cards"></div>
+      <button type="button" id="hint-button">Hint</button>
+      <button type="button" id="bid-button" class="primary">Bid</button>
+      <button type="button" id="next-button" class="primary">Next hand</button>
+    </div>
+  </section>
+</main>
+
+<p id="error" role="alert" hidden></p>
+
+<dialog id="rules">
+  <h2>How to play</h2>
+  <h3>Bid</h3>
+  <p>You’re dealt 13 cards. Set three aside, face down: their suits add up to your bid.</p>
+  <p class="values">
+    <span class="red">♦ 0</span> <span>♠ 1</span> <span class="red">♥ 2</span> <span>♣ 3</span>
+  </p>
+  <p>Three clubs bid nine; three diamonds bid none. Nobody’s bid is shown until the hand is over.</p>
+  <h3>Play</h3>
+  <p>The other ten cards are played in tricks. Follow the suit that was led if you can; if not, play anything. The highest trump wins the trick, or the highest card of the suit led if nobody played a trump. Whoever wins leads the next one. Thirteen cards aren’t dealt, so a suit may be missing cards.</p>
+  <h3>Score</h3>
+  <p>Every trick is a point. Take exactly your bid, no more and no fewer, for a bonus: 30 if only you managed it, 20 if two players did, 10 if all three did. Once someone reaches the target, the highest score wins. If the lead is tied, play on.</p>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+
+<script src="/game.js"></script>
+</body>
+</html>
