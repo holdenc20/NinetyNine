@@ -55,6 +55,8 @@ def start(page, server, seed, target="50", left="easy", right="learned"):
     page.select_option("[name=right]", right)
     page.select_option("[name=target]", target)
     page.click("text=Deal")
+    # The server has dealt once the cards are showing, and not before.
+    expect(page.locator("#hand .card")).to_have_count(13)
 
 
 def play_hand(page, server):
