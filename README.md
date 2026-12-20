@@ -40,7 +40,7 @@ declared and revealed bids aren't included.
 | --- | --- |
 | Easy | Bids loosely and often plays without thinking |
 | Medium | Counts cards and plays to its bid by rules of thumb |
-| Hard | Imagines hundreds of ways the unseen cards could lie and plays each out |
+| Hard | Imagines hundreds of ways the unseen cards could lie and plays each out. Considers every possible bid |
 | Learned | A neural network trained by playing; see below |
 
 None of them can see your cards or your bid. The Hint button asks the hard bot,
@@ -53,9 +53,9 @@ used in training):
 | --- | --- | --- | --- |
 | Easy | Random moves | +7.0 | 35% |
 | Medium | Easy | +3.5 | 45% |
-| Hard | Medium | +6.8 | 63% |
+| Hard | Medium | +8.1 | 68% |
 | Learned | Medium | +5.8 | 62% |
-| Learned | Hard | +0.8 | 53% |
+| Learned | Hard | −0.3 | 48% |
 
 Each lead has a standard error of about 0.3, so Learned and Hard are close to even.
 

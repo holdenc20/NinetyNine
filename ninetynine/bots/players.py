@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Sequence
 from typing import Protocol
 
 from ..cards import cards_in, count, mask_of
@@ -58,6 +59,11 @@ class MediumBot:
         return _rule_of_thumb(view)
 
 
+# How the hard bot narrows down its bid: keep this many of the best so far, then
+# try each on this many more deals. The first round takes in every possible bid.
+BID_ROUNDS = ((286, 6), (100, 10), (40, 24), (15, 60), (6, 150))
+
+
 class HardBot:
     """Deals out the unseen cards many ways and plays each option to the end.
 
@@ -68,35 +74,35 @@ class HardBot:
     def __init__(
         self,
         seed: int | None = None,
-        bid_deals: int = 150,
-        bid_options: int = 30,
+        bid_rounds: Sequence[tuple[int, int]] = BID_ROUNDS,
         play_deals: int = 300,
     ) -> None:
         self.rng = random.Random(seed)
-        self.bid_deals = bid_deals
-        self.bid_options = bid_options
+        self.bid_rounds = bid_rounds
         self.play_deals = play_deals
 
     def choose_bid(self, view: View) -> tuple[int, ...]:
-        options = [cards for _, cards in strategy.rank_bids(view.hand, view.trump)]
-        options = options[: self.bid_options]
+        options = _distinct_bids(view)
         unseen = cards_in(view.unseen)
         seat = view.seat
         left, right = (seat + 1) % 3, (seat + 2) % 3
-        totals = [0.0] * len(options)
-        for _ in range(self.bid_deals):
-            deal = self.rng.sample(unseen, 26)
-            hands = [0, 0, 0]
-            discards = [0, 0, 0]
-            for other, cards in ((left, deal[:13]), (right, deal[13:])):
-                hand = mask_of(cards)
-                discards[other] = mask_of(strategy.choose_bid(hand, view.trump))
-                hands[other] = hand & ~discards[other]
-            for i, option in enumerate(options):
-                discards[seat] = mask_of(option)
-                hands[seat] = view.hand & ~discards[seat]
-                totals[i] += _outcome(view, hands, discards, [], [0, 0, 0], view.leader, 0)
-        return options[totals.index(max(totals))]
+        totals = dict.fromkeys(options, 0.0)
+        for keep, deals in self.bid_rounds:
+            # Every option still in has met the same deals, so totals compare fairly.
+            options = sorted(options, key=lambda option: -totals[option])[:keep]
+            for _ in range(deals):
+                deal = self.rng.sample(unseen, 26)
+                hands = [0, 0, 0]
+                discards = [0, 0, 0]
+                for other, cards in ((left, deal[:13]), (right, deal[13:])):
+                    hand = mask_of(cards)
+                    discards[other] = mask_of(strategy.choose_bid(hand, view.trump))
+                    hands[other] = hand & ~discards[other]
+                for option in options:
+                    discards[seat] = mask_of(option)
+                    hands[seat] = view.hand & ~discards[seat]
+                    totals[option] += _outcome(view, hands, discards, [], [0, 0, 0], view.leader, 0)
+        return max(options, key=lambda option: totals[option])
 
     def choose_card(self, view: View) -> int:
         options = _distinct(view)
@@ -182,6 +188,23 @@ def _outcome(
     final = strategy.play_out(hands[:], bids, won, view.trump, leader, trick, unseen)
     scores = score_hand(bids, final)
     return 1.5 * scores[view.seat] - 0.5 * sum(scores)
+
+
+def _distinct_bids(view: View) -> list[tuple[int, ...]]:
+    """Every possible bid, likeliest first, less those that are as good as another.
+
+    Neighbours in a suit do the same job, so setting aside either is the same bid.
+    """
+    group: dict[int, int] = {}
+    last = -1
+    for card in cards_in(view.hand):
+        joined = last >= 0 and last // 13 == card // 13 and last + 1 == card
+        group[card] = group[last] if joined else card
+        last = card
+    bids: dict[tuple[int, ...], tuple[int, ...]] = {}
+    for _, cards in strategy.rank_bids(view.hand, view.trump):
+        bids.setdefault(tuple(group[card] for card in cards), cards)
+    return list(bids.values())
 
 
 def _distinct(view: View) -> list[int]:
