@@ -1,0 +1,156 @@
+:root {
+  color-scheme: dark;
+  --back: #10263b;
+  --panel: #17324d;
+  --line: #31506e;
+  --text: #eef3f7;
+  --quiet: #a9bccd;
+  --gold: #f4c95d;
+  --card: #fffdf7;
+  --ink: #1b2530;
+  --red: #bd2436;
+  --good: #8fdcae;
+  /* Thirteen cards fit on one row, or on two where the screen is narrow. */
+  --card-width: clamp(44px, calc((100vw - 110px) / 13), 68px);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--back);
+  color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-variant-numeric: lining-nums; }
+h1 { font-size: 1.35rem; }
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.menu { display: flex; gap: 8px; }
+
+button, select {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  min-height: 40px;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--quiet); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--gold); border-color: var(--gold); color: #2b2005; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+main { width: 100%; max-width: 1000px; margin: 0 auto; padding: 16px 20px 24px; flex: 1; }
+
+#start { display: flex; flex-direction: column; justify-content: center; max-width: 560px; gap: 12px; }
+#start h2 { font-size: 2rem; line-height: 1.15; }
+#start p { color: var(--quiet); }
+#start form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+#start label { display: grid; gap: 4px; color: var(--quiet); font-size: 0.9rem; }
+#start select { color: var(--text); font-size: 1rem; width: 100%; }
+#start button { align-self: end; }
+
+#table { display: flex; flex-direction: column; gap: 14px; }
+.info { display: flex; justify-content: space-between; align-items: baseline; color: var(--quiet); }
+.trump strong { color: var(--text); font-size: 1.15rem; margin-left: 4px; }
+
+.players, #trick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#trick { width: 100%; max-width: 330px; margin: 0 auto; }
+.player { background: var(--panel); border: 2px solid transparent; border-radius: 10px; padding: 8px 12px; min-width: 0; }
+.player.turn { border-color: var(--gold); }
+.player .name { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+.player .level { color: var(--quiet); font-weight: 400; }
+.player .facts { color: var(--quiet); font-size: 0.9rem; }
+.player .facts b { color: var(--text); }
+
+#trick { flex: 1; min-height: calc(var(--card-width) * 1.4 + 24px); align-items: center; }
+.slot { display: grid; place-items: center; }
+/* Your card sits lower, towards you. */
+.slot[data-seat="0"] { transform: translateY(12px); }
+
+.card {
+  width: var(--card-width);
+  aspect-ratio: 5 / 7;
+  min-height: 0;
+  padding: 4px 6px;
+  border: 1px solid #cfc9ba;
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  font-weight: 700;
+  font-size: calc(var(--card-width) * 0.34);
+  line-height: 1;
+}
+.card .suit { font-size: calc(var(--card-width) * 0.5); align-self: flex-end; }
+.card.red { color: var(--red); }
+button.card:hover:not(:disabled) { border-color: var(--gold); }
+button.card:disabled { opacity: 1; background: #b9c0c5; }
+.waiting button.card:disabled { background: #dcdedc; }
+.card.picked, .card.hinted { box-shadow: 0 0 0 3px var(--gold); }
+.card.picked { transform: translateY(-10px); }
+.slot .card.winner { box-shadow: 0 0 0 3px var(--gold); }
+.slot .card.new { animation: land 0.18s ease-out; }
+@keyframes land { from { transform: translateY(-14px); opacity: 0; } }
+
+.yours { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#message { min-height: 1.5em; text-align: center; font-size: 1.05rem; }
+#hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; min-height: calc(var(--card-width) * 1.4); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; min-height: 44px; }
+#bid-cards { color: var(--quiet); }
+
+#result { background: var(--panel); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+#result h2 { font-size: 1.3rem; margin-bottom: 8px; }
+#result table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#result th, #result td { padding: 6px 8px; text-align: right; border-top: 1px solid var(--line); }
+#result th:first-child, #result td:first-child { text-align: left; }
+#result thead th { color: var(--quiet); font-weight: 400; border-top: 0; }
+#result .made { color: var(--good); }
+#result .aside { white-space: nowrap; }
+
+#error { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: #7c1d2a; padding: 10px 16px; border-radius: 8px; max-width: 90vw; }
+
+dialog { max-width: 560px; width: calc(100% - 32px); background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+dialog h3 { margin-top: 14px; font-size: 1rem; color: var(--gold); }
+dialog p + p { margin-top: 8px; }
+dialog .values { display: flex; gap: 8px; }
+dialog .values span { background: var(--card); color: var(--ink); border-radius: 6px; padding: 4px 10px; font-weight: 700; }
+dialog .values .red { color: var(--red); }
+dialog form { margin-top: 18px; text-align: right; }
+
+@media (max-width: 720px) {
+  :root { --card-width: clamp(38px, calc((100vw - 60px) / 7), 64px); }
+}
+
+@media (max-width: 560px) {
+  main { padding: 10px 12px 16px; }
+  header { padding: 10px 12px; }
+  .players, #trick { gap: 6px; }
+  .player { padding: 6px 8px; font-size: 0.92rem; }
+  .player .name { flex-direction: column; gap: 0; }
+  #result .aside { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot .card.new { animation: none; }
+}

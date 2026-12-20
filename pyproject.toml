@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ninetynine"
+description = "Ninety-Nine, a three-player trick-taking game of exact bidding"
+readme = "README.md"
+requires-python = ">=3.9"
+dynamic = ["version"]
+# Playing needs only the standard library.
+dependencies = []
+
+[project.optional-dependencies]
+train = ["torch>=2.2", "numpy>=1.24", "gymnasium>=1.0"]
+dev = ["pytest>=8,<10", "mypy>=1.19,<3", "ruff>=0.17,<0.18", "playwright>=1.49"]
+
+[project.scripts]
+ninetynine = "ninetynine.__main__:main"
+
+[tool.setuptools]
+packages = ["ninetynine", "ninetynine.bots", "ninetynine.rl", "ninetynine.static"]
+
+[tool.setuptools.package-data]
+"ninetynine.static" = ["*"]
+"ninetynine.bots" = ["learned.bin"]
+
+[tool.setuptools.dynamic]
+version = { attr = "ninetynine.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.mypy]
+packages = ["ninetynine"]
+python_version = "3.10"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["gymnasium.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# The suit symbols and typographic marks here are meant.
+ignore = ["RUF001", "RUF002", "RUF003", "B905"]
