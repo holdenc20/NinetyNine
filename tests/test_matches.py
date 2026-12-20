@@ -15,7 +15,7 @@ from ninetynine.game import Hand, IllegalMove, Match, Phase
 
 def quick_hard(seed=0):
     """The hard bot, thinking less so that tests stay fast."""
-    return HardBot(seed, bid_deals=6, bid_options=8, play_deals=8)
+    return HardBot(seed, bid_rounds=((286, 1), (8, 5)), play_deals=8)
 
 
 @pytest.mark.parametrize("seed", range(150))
@@ -269,7 +269,7 @@ def test_the_levels_are_in_order_of_strength():
     for better, worse, deals in (
         (EasyBot(1), RandomBot(2), 300),
         (MediumBot(), EasyBot(1), 300),
-        (HardBot(3, bid_deals=20, bid_options=10, play_deals=30), MediumBot(), 160),
+        (HardBot(3, bid_rounds=((286, 2), (40, 6), (10, 12)), play_deals=30), MediumBot(), 160),
     ):
         tally = compare(better, worse, deals, seed=21)
         assert tally.edge > 3 * tally.edge_error, (better, tally.edge, tally.edge_error)
@@ -279,7 +279,7 @@ def test_a_seeded_match_is_the_same_on_every_python():
     """Recorded on 3.9. Rounding differences used to change bids on 3.12 and up."""
     match = Match(target=1000, seed=12)
     play_match(match, [MediumBot(), EasyBot(1), quick_hard(2)])
-    assert (len(match.results), match.scores) == (69, (1007, 691, 752))
+    assert (len(match.results), match.scores) == (65, (1000, 722, 668))
 
 
 def test_play_match_agrees_with_the_match():

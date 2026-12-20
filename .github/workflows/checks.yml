@@ -3,6 +3,8 @@
 # locally; see "Checks" in README.md.
 name: Checks
 
+# Both, though that's two runs for a branch with a pull request: the push run tests
+# the branch, and the pull request run tests it merged with main.
 on:
   push:
   pull_request:
@@ -27,6 +29,7 @@ jobs:
         # The oldest version the game supports, and a current one.
         python: ['3.9', '3.13']
     steps:
+      # v7 is the current major version of both actions.
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
