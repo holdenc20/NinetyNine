@@ -54,8 +54,8 @@ export default function SettingsScreen() {
         onChange={(value) => changeSettings({ haptics: value })}
       />
       <Words kind="small" tone="quiet">
-        Ninety-Nine is a game by David Parlett. This app isn’t connected with him. Headlines are set in Dela Gothic One,
-        used under the SIL Open Font License.
+        99 is the card game Ninety-Nine, by David Parlett. This app isn’t connected with him. Headlines are set in Dela
+        Gothic One, used under the SIL Open Font License.
       </Words>
     </Screen>
   );

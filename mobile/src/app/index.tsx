@@ -50,7 +50,7 @@ export default function Home() {
     <Screen top>
       <View style={styles.poster}>
         <Words
-          accessibilityLabel="Ninety-Nine"
+          accessibilityLabel="99"
           allowFontScaling={false}
           adjustsFontSizeToFit
           numberOfLines={1}
