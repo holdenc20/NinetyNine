@@ -60,10 +60,10 @@ used in training):
 | Easy | Random moves | +7.0 | 35% |
 | Medium | Easy | +3.5 | 45% |
 | Hard | Medium | +8.1 | 68% |
-| Learned | Medium | +5.8 | 62% |
-| Learned | Hard | −0.3 | 48% |
+| Learned | Medium | +8.0 | 67% |
+| Learned | Hard | +2.4 | 55% |
 
-Each lead has a standard error of about 0.3, so Learned and Hard are close to even.
+Each lead has a standard error of about 0.3. Learned is the strongest.
 
 Measure any two yourself. Each deal is played from all three seats, so luck
 doesn't favour either side:
@@ -74,22 +74,35 @@ python3 -m ninetynine arena hard medium --deals 200
 
 ## Training
 
-The learned player is a double DQN with a replay memory. It sees only what its
-player could know, learns from each player's own decisions and result, and plays
-alongside the medium bot, whose moves it also learns from. Training needs PyTorch;
-playing against the result doesn't.
+The learned player sees only what its player could know. It is trained in two
+stages, and both need PyTorch; playing against the result doesn't.
 
 ```
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -e ".[train]"
 python -m ninetynine train --out runs/mine
+python -m ninetynine refine --start runs/mine/best.bin --out runs/refined
 ```
 
-The network that comes with the game is the default run: 1.2 million hands, about
-50 minutes on an M4 Mac mini. It prints its progress against the medium bot as it goes, and logs it to
-`runs/mine/progress.csv`. To play against your network, copy `runs/mine/best.bin`
-over `ninetynine/bots/learned.bin`. `ninetynine.rl.env.NinetyNineEnv` is a
-Gymnasium environment for trying other methods.
+1. `train` is a double DQN with a replay memory. It learns from each player's own
+   decisions and result, and plays alongside the medium bot, whose moves it also
+   learns from. The default run is 1.2 million hands, about 50 minutes on an M4
+   Mac mini.
+2. `refine` takes that network and improves it by PPO. It plays thousands of tables
+   at once against itself, and at half of them against the medium and easy bots and
+   the network it started from. The default run is 20 million hands, about 52
+   minutes on the same Mac's GPU.
+
+The network that comes with the game has been through both. The second stage took
+it from slightly behind the hard bot to ahead of it.
+
+Each stage prints its progress against the medium bot and logs it to `progress.csv`
+in its folder. To play against your network, copy `runs/refined/refined.bin` over
+`ninetynine/bots/learned.bin`, and over `mobile/assets/learned.bin` for the iPhone
+app.
+
+`ninetynine.rl.env.NinetyNineEnv` is a Gymnasium environment for trying other
+methods.
 
 ## Checks
 
