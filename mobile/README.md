@@ -1,4 +1,4 @@
-# Ninety-Nine for iPhone
+# 99 for iPhone
 
 Expo (React Native, TypeScript). Play two bots at four levels, or pass one phone
 between up to three people. It works offline and has no accounts.

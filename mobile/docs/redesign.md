@@ -70,7 +70,7 @@ Each step needs the one before it.
 3. **The moment a hand ends.** It's the payoff, and it's plain now. Turn the bids
    over one at a time, then land the bonus, in under two seconds and skippable.
 4. **Sound.** A card landing and a bid made, following the silent switch.
-5. **Icon and name.** The icon is a first version: a club with its circles showing.
-   Redraw it once Casey has chosen a name.
+5. **Icon and name.** Done: the app is called 99, and its icon is two nines of hearts,
+   drawn by `scripts/make-icon.py`. The first icon, a club, is kept as `icon-club.png`.
 6. **Screens for later steps.** Inviting friends and waiting for them, a lost
    connection, the ad and the unlock. Design each with the step that builds it.

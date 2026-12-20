@@ -42,7 +42,7 @@ connection and the invitations.
 1. What "co-op versus" means: friends against each other first and teams after
    launch, as planned, or teams sooner?
 2. The price of the unlock. Suggested: $2.99, once.
-3. The name. The app says "Ninety-Nine" for now.
+3. Decided: the app is called 99.
 4. The deck. The app uses all 52 cards, like the Python game.
 5. The bundle ID, the app's permanent name at Apple. `com.holdenc20.ninetynine` is
    a placeholder. It can't change after the first upload.
