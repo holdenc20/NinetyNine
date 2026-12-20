@@ -1,5 +1,44 @@
 {
-  "plugins": [
-    "expo-asset"
-  ]
+  "expo": {
+    "name": "Ninety-Nine",
+    "slug": "ninety-nine",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon/icon.png",
+    "scheme": "ninetynine",
+    "userInterfaceStyle": "automatic",
+    "platforms": [
+      "ios",
+      "web"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.holdenc20.ninetynine",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F7B6A6",
+          "image": "./assets/icon/splash.png",
+          "imageWidth": 180,
+          "dark": {
+            "backgroundColor": "#241A33",
+            "image": "./assets/icon/splash-dark.png"
+          }
+        }
+      ],
+      "expo-asset",
+      "expo-font",
+      "expo-sqlite"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
 }

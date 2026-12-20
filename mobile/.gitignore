@@ -36,3 +36,7 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+
+# Built from app.json; never edited by hand
+/ios
+/android
