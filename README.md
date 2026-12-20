@@ -109,6 +109,10 @@ and every pull request, on Python 3.9 and 3.13. Both install everything, so
 nothing is skipped there. It starts working once the file is pushed; results show
 under the repository's Actions tab and on each pull request.
 
+A push to a branch with an open pull request runs them twice, on purpose. The push
+run tests the branch as it is; the pull request run tests it merged with `main`,
+which is what a merge would produce.
+
 ## Layout
 
 | Path | What it holds |
