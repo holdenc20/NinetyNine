@@ -41,14 +41,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     # The training options live with the training code, which needs PyTorch.
     commands.add_parser("train", help="train the learned player", add_help=False)
+    commands.add_parser("refine", help="make a trained player stronger", add_help=False)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     parser = build_parser()
-    if argv[:1] == ["train"]:
-        return _train(argv[1:])
+    if argv[:1] in (["train"], ["refine"]):
+        return _train(argv[0], argv[1:])
     args = parser.parse_args(argv or ["web"])
 
     if args.command == "cli":
@@ -80,9 +81,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     return web.run(args.port, open_browser=not args.no_browser)
 
 
-def _train(argv: Sequence[str]) -> int:
+def _train(command: str, argv: Sequence[str]) -> int:
     try:
-        from .rl import train
+        from .rl import refine, train
     except ImportError as error:
         print(
             f"Training needs extra packages ({error.name} is missing). Install them with:\n"
@@ -90,11 +91,21 @@ def _train(argv: Sequence[str]) -> int:
             file=sys.stderr,
         )
         return 1
-    parser = argparse.ArgumentParser(
-        prog="ninetynine train", description="Train the learned player by self-play."
-    )
-    train.add_arguments(parser)
-    train.run(parser.parse_args(argv))
+    if command == "train":
+        about, add_arguments, run = (
+            "Train a network to play by self-play.",
+            train.add_arguments,
+            train.run,
+        )
+    else:
+        about, add_arguments, run = (
+            "Make a trained network stronger.",
+            refine.add_arguments,
+            refine.run,
+        )
+    parser = argparse.ArgumentParser(prog=f"ninetynine {command}", description=about)
+    add_arguments(parser)
+    run(parser.parse_args(argv))
     return 0
 
 
