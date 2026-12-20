@@ -26,7 +26,8 @@ const label = b => b.getAttribute('aria-label') || b.textContent;
 const buttons = () => [...document.querySelectorAll('[role=button]')].filter(b => b.offsetParent);
 const on = b => b.getAttribute('aria-disabled') !== 'true' && !b.disabled;
 const cards = () => buttons().filter(b => CARD.test(label(b)));
-const misplaced = () => [...buttons(), ...document.querySelectorAll('[role=radio]')].filter(b => {
+const others = () => document.querySelectorAll('[role=radio], [role=tab]');
+const misplaced = () => [...buttons(), ...others()].filter(b => {
     const r = b.getBoundingClientRect();
     const small = r.bottom > innerHeight + 1 || r.width < 43.5 || r.height < 43.5;
     return r.left < -1 || r.right > innerWidth + 1 || (CARD.test(label(b)) && small);
@@ -55,10 +56,14 @@ class App:
     def open(self) -> None:
         """Start the app, as if it had been closed."""
         self.page.goto(self.url)
-        expect(self.button("How to play")).to_be_visible(timeout=60_000)
+        ready = self.tab("How to play").or_(self.button("Show me how to play"))
+        expect(ready).to_be_visible(timeout=60_000)
 
     def button(self, name: "str | re.Pattern[str]"):
         return self.page.get_by_role("button", name=name, exact=isinstance(name, str))
+
+    def tab(self, name: str):
+        return self.page.get_by_role("tab", name=name)
 
     def shot(self, label: str) -> None:
         if self.shots:
@@ -193,8 +198,27 @@ def pass_the_phone(app: App) -> None:
     print(f"  {app.name}: two hands passed between three people")
 
 
+def first_open(app: App) -> None:
+    """The lesson is offered once, and skipping it leads straight to a game."""
+    app.shot("welcome")
+    app.button("Skip, I know 99").click()
+    app.button("Play two bots").click()
+    assert app.state() == "bid"
+    app.page.evaluate("localStorage.clear()")
+    app.open()
+    app.button("Show me how to play").click()
+    expect(app.page.get_by_text("Your cards are your bid")).to_be_visible()
+    app.open()
+    expect(app.button("Play two bots")).to_be_visible()
+    expect(app.button("Show me how to play")).to_have_count(0)
+    print(f"  {app.name}: the first open")
+
+
 def learn(app: App) -> None:
-    app.button("How to play").click()
+    app.tab("How to play").click()
+    app.fits()
+    app.shot("how-to-play")
+    app.button("Take the lesson").click()
     app.shot("learn-1")
     app.button("Next").click()
     for card in ("nine of clubs", "queen of hearts", "ten of diamonds"):
@@ -253,7 +277,7 @@ def main() -> None:
             )
             context.add_init_script(HELPERS)
             app = App(context.new_page(), url, args.shots, f"{scheme}-{size}")
-            for part in (learn, settings, pass_the_phone, carry_on, solo):
+            for part in (first_open, learn, settings, pass_the_phone, carry_on, solo):
                 app.page.evaluate("localStorage.removeItem('table')")
                 app.open()
                 part(app)

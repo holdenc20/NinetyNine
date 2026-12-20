@@ -25,6 +25,10 @@ removes them for good.
 5. **Win.** First to 100 takes the match. If two players reach it together the higher
    score wins, and a tie is played off.
 
+**These aren't quite the published rules.** Parlett's three-player game uses 36 cards and
+nine tricks, trumps that depend on the last hand, and bonuses for showing your bid.
+Every difference is listed in [issue 20](https://github.com/holdenc20/NinetyNine/issues/20).
+
 Two things make it interesting. Good cards are often the ones you must give up to bid
 high, and once you have your bid you spend the rest of the hand trying to lose.
 
@@ -32,19 +36,28 @@ high, and once you have your bid you spend the rest of the hand trying to lose.
 
 | Screen | What it does |
 | --- | --- |
-| Home | A big "99", the four suits, and every way to start |
-| How to play | A four-step lesson |
+| First open | Offers the lesson, once |
+| Home | Two tabs: Play, with every way to start, and How to play |
+| Lesson | Four steps, two of them played |
 | Pass the phone | Who is playing, and their names |
 | Table | Bidding and playing |
 | Cover | Hides the cards while the phone changes hands |
 | Result | What everyone bid, won and scored |
 | Settings | Speed, guide, vibration, credits |
 
+### The first open
+
+"New to 99?" offers two buttons: "Show me how to play" and "Skip, I know 99". It's shown
+once. After that the lesson never comes up by itself.
+
 ### Home
 
+Two tabs sit along the bottom. **How to play** has the rules on one page, and the lesson.
+**Play** is the one you land on.
+
 If you left a match, "Continue your match" comes first, with the scores. Below it you
-choose how strong the bots are and tap "Play two bots". "Pass the phone", "How to
-play" and "Settings" follow. Starting a new match asks first if it would lose an old
+choose how strong the bots are and tap "Play two bots". "Pass the phone" and
+"Settings" follow. Starting a new match asks first if it would lose an old
 one.
 
 ### Solo

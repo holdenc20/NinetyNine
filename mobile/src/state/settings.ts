@@ -4,10 +4,10 @@ import { useSyncExternalStore } from 'react';
 import { LEVELS, type Level } from '@/core/bots.ts';
 import { storage } from '@/state/storage';
 
-export type Settings = { level: Level; speed: 'normal' | 'quick'; haptics: boolean; guide: boolean; names: string[] };
+export type Settings = { level: Level; speed: 'normal' | 'quick'; haptics: boolean; guide: boolean; names: string[]; welcomed: boolean };
 
 const KEY = 'settings';
-const DEFAULTS: Settings = { level: 'easy', speed: 'normal', haptics: true, guide: true, names: ['', '', ''] };
+const DEFAULTS: Settings = { level: 'easy', speed: 'normal', haptics: true, guide: true, names: ['', '', ''], welcomed: false };
 
 function load(): Settings {
   try {
