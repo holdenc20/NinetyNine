@@ -8,7 +8,7 @@ export const LEVEL_WORDS: Record<Level, { name: string; about: string }> = {
   easy: { name: 'Easy', about: 'Bids loosely and often plays without thinking.' },
   medium: { name: 'Medium', about: 'Counts cards and plays to its bid.' },
   hard: { name: 'Hard', about: 'Imagines hundreds of ways the hidden cards could lie.' },
-  learned: { name: 'Learned', about: 'Taught itself by playing. About as strong as Hard.' },
+  learned: { name: 'Learned', about: 'Taught itself by playing millions of hands. The toughest.' },
 };
 
 const tricks = (n: number): string => (n === 1 ? '1 trick' : `${n} tricks`);

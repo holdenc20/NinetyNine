@@ -66,8 +66,8 @@ four-player games arrive, which is the main reason to do those soon after launch
 
 - Done: Hard looked at only 30 of 286 possible bids, and the best one was missing
   65% of the time. It now checks them all quickly, then studies the best few.
-- Learned's bids with Hard's card play beat every other mix tested. That could be
-  a fifth level, Expert.
+- Done: Learned bid better than Hard but played its cards worse. More training, by
+  a second method, has put it ahead of Hard.
 
 ## How to build it
 
@@ -143,7 +143,7 @@ the table server. Price the server before step 3.
 5. **Beta and launch.** Friends and family through TestFlight, then App Review.
    *Done when* it's on the App Store.
 6. **After launch.** Four players, then teams. Then, depending on what people ask
-   for: Expert level, App Clip, play with strangers, Android.
+   for: App Clip, play with strangers, Android.
 
 **Go/no-go after step 2:** give the solo app to about ten people. Carry on to the
 server if most of them start a second match without being asked.
