@@ -1,11 +1,14 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Choice } from '@/components/choice';
+import { Rules } from '@/components/rules';
 import { Screen } from '@/components/screen';
 import { Suit } from '@/components/suit';
+import { Tabs } from '@/components/tabs';
+import { Welcome } from '@/components/welcome';
 import { Words } from '@/components/words';
 import { DISPLAY_FONT, space } from '@/constants/theme';
 import { LEVELS } from '@/core/bots.ts';
@@ -16,11 +19,17 @@ import { leaveTable, savedTable, startTable } from '@/state/current-table';
 import { changeSettings, useSettings } from '@/state/settings';
 
 const LEVEL_OPTIONS = LEVELS.map((value) => ({ value, label: LEVEL_WORDS[value].name }));
+const TABS = [
+  { value: 'play', label: 'Play' },
+  { value: 'rules', label: 'How to play' },
+] as const;
 
 export default function Home() {
   const router = useRouter();
   const theme = useTheme();
-  const { level } = useSettings();
+  const titleSize = Math.min(208, useWindowDimensions().width * 0.52);
+  const { level, welcomed } = useSettings();
+  const [tab, setTab] = useState<'play' | 'rules'>('play');
   const [saved, setSaved] = useState<SavedTable | null>(null);
 
   useFocusEffect(
@@ -46,8 +55,27 @@ export default function Home() {
     ]);
   };
 
+  if (!welcomed && !saved) {
+    const done = () => changeSettings({ welcomed: true });
+    const learn = () => {
+      done();
+      router.push('/learn');
+    };
+    return <Welcome onLearn={learn} onSkip={done} />;
+  }
+
+  const tabs = <Tabs options={TABS} value={tab} onChange={setTab} />;
+  if (tab === 'rules')
+    return (
+      <Screen key="rules" top footer={tabs}>
+        <Words kind="display">How to play</Words>
+        <Button label="Take the lesson" onPress={() => router.push('/learn')} />
+        <Rules />
+      </Screen>
+    );
+
   return (
-    <Screen top>
+    <Screen key="play" top footer={tabs}>
       <View style={styles.poster}>
         <Words
           accessibilityLabel="99"
@@ -55,7 +83,7 @@ export default function Home() {
           adjustsFontSizeToFit
           numberOfLines={1}
           kind="display"
-          style={styles.title}
+          style={[styles.title, { fontSize: titleSize, lineHeight: titleSize * 1.04 }]}
         >
           99
         </Words>
@@ -91,7 +119,6 @@ export default function Home() {
 
       <View style={styles.group}>
         <Button label="Pass the phone" symbol="iphone" onPress={askFirst(() => router.push('/pass'))} plain />
-        <Button label="How to play" symbol="questionmark.circle" onPress={() => router.push('/learn')} plain />
         <Button label="Settings" symbol="gearshape" onPress={() => router.push('/settings')} plain />
       </View>
     </Screen>
@@ -100,7 +127,7 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   poster: { gap: space.m },
-  title: { fontFamily: DISPLAY_FONT, fontSize: 208, lineHeight: 216, letterSpacing: -8, marginLeft: -8 },
+  title: { fontFamily: DISPLAY_FONT, letterSpacing: -8, marginLeft: -8 },
   suits: { flexDirection: 'row', justifyContent: 'space-between' },
   group: { gap: space.m },
   centered: { textAlign: 'center' },

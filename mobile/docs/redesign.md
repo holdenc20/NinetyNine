@@ -38,7 +38,7 @@ Every text and background pair has contrast of at least 4.5 to 1.
 | Player to move | Marked on a list of three players | Their name turns solid |
 | Your target | "2 of 5" | Circles, and a sentence: "Win 3 more of the last 5" |
 | Result | A table of numbers | Bids turned face up, and where each point came from |
-| Rules | A page of text | A four-step lesson you play |
+| Rules | A page of text | A tab with the rules on one page, and a four-step lesson you play |
 
 Two things the browser game has are missing here: choosing each bot's level
 separately, and matches to 50 or 200. Add them if testers ask.
