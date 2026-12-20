@@ -16,6 +16,12 @@ python3 -m ninetynine cli --opponents medium hard    # in the terminal
 The browser game runs on your own computer, and nothing else can connect to it.
 A match lasts until you stop the program, so you can reload the page.
 
+## iPhone app
+
+[`mobile/`](mobile/) is an iPhone app of the same game, with its own design: solo
+play against the bots, or up to three people passing one phone. It isn't in the
+App Store yet. [PLAN.md](PLAN.md) is the plan for it.
+
 ## Rules
 
 This is David Parlett's Ninety-Nine, in the version this project has always
@@ -106,7 +112,7 @@ PyTorch skip if it isn't installed.
 
 `.github/workflows/checks.yml` runs the same commands on GitHub for every push
 and every pull request, on Python 3.9 and 3.13. Both install everything, so
-nothing is skipped there. It starts working once the file is pushed; results show
+nothing is skipped there. A separate job tests the iPhone app. It starts working once the file is pushed; results show
 under the repository's Actions tab and on each pull request.
 
 A push to a branch with an open pull request runs them twice, on purpose. The push
@@ -124,4 +130,5 @@ which is what a merge would produce.
 | `ninetynine/cli.py` | The terminal game |
 | `ninetynine/arena.py` | Bots against bots |
 | `ninetynine/rl/` | Training |
+| `mobile/` | The iPhone app |
 | `tools/fit_bidding.py` | How the bidding tables in `bots/strategy.py` were fitted |

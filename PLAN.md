@@ -2,6 +2,10 @@
 
 Updated Dec 19, 2026
 
+**Where it stands:** steps 1 and 2 are built in [`mobile/`](mobile/) and checked in
+a browser, but not yet on an iPhone. [What's left](mobile/docs/completion.md) and
+[the design](mobile/docs/redesign.md) each have their own page.
+
 ## Summary
 
 Build an iPhone app for playing 99, David Parlett's trick-taking game of exact
@@ -60,8 +64,8 @@ four-player games arrive, which is the main reason to do those soon after launch
 
 **Bot weak spots to fix on the way,** from the 24,000-hand tournament:
 
-- Hard looks at only 30 of 286 possible bids, and the best one was missing 65% of
-  the time. It should check them all quickly, then study the best few.
+- Done: Hard looked at only 30 of 286 possible bids, and the best one was missing
+  65% of the time. It now checks them all quickly, then studies the best few.
 - Learned's bids with Hard's card play beat every other mix tested. That could be
   a fifth level, Expert.
 

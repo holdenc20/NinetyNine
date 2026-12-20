@@ -31,8 +31,11 @@ const misplaced = () => [...buttons(), ...document.querySelectorAll('[role=radio
     const small = r.bottom > innerHeight + 1 || r.width < 43.5 || r.height < 43.5;
     return r.left < -1 || r.right > innerWidth + 1 || (CARD.test(label(b)) && small);
 }).map(label);
-const needsPerson = () => !buttons().length || cards().some(on) ||
+let broken = false;
+addEventListener('error', () => { broken = true; });
+const needsPerson = () => broken || cards().some(on) ||
     buttons().some(b => /Show my cards|^(Next hand|Play again)$/.test(label(b)));
+Object.assign(window, { label, on, cards, misplaced, needsPerson });
 """
 SIZES = {"small": (375, 667), "usual": (393, 852), "large": (440, 956)}
 
@@ -47,7 +50,11 @@ class App:
         # Seen by state(), so a broken screen fails at once and says why.
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.on("dialog", lambda dialog: dialog.accept())
-        page.goto(url)
+        self.open()
+
+    def open(self) -> None:
+        """Start the app, as if it had been closed."""
+        self.page.goto(self.url)
         expect(self.button("How to play")).to_be_visible(timeout=60_000)
 
     def button(self, name: "str | re.Pattern[str]"):
@@ -161,7 +168,7 @@ def carry_on(app: App) -> None:
         app.play(None)
     assert app.state() == "play"
     before = sorted(app.page.evaluate("cards().map(label)"))
-    app.page.goto(app.url)
+    app.open()
     app.button("Continue your match").click()
     assert app.state() == "play"
     after = sorted(app.page.evaluate("cards().map(label)"))
@@ -210,13 +217,17 @@ def settings(app: App) -> None:
     app.button("Settings").click()
     app.page.get_by_role("radio", name="Quick").click()
     app.shot("settings")
-    app.page.goto(app.url)
+    app.open()
     print(f"  {app.name}: settings")
 
 
-def serve() -> str:
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(DIST))
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args: object) -> None:
+        pass
 
+
+def serve() -> str:
+    handler = functools.partial(Quiet, directory=str(DIST))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_port}"
@@ -244,7 +255,7 @@ def main() -> None:
             app = App(context.new_page(), url, args.shots, f"{scheme}-{size}")
             for part in (learn, settings, pass_the_phone, carry_on, solo):
                 app.page.evaluate("localStorage.removeItem('table')")
-                app.page.goto(url)
+                app.open()
                 part(app)
             assert not app.errors, app.errors
             context.close()

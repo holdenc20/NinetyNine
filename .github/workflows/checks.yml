@@ -48,3 +48,30 @@ jobs:
       - run: python -m mypy
       - run: python -m ruff check .
       - run: python -m ruff format --check .
+
+  app:
+    name: iPhone app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      # Plays whole matches through the app's screens, in a browser.
+      - run: npx expo export --platform web
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps --only-shell chromium
+      - run: python scripts/play.py
