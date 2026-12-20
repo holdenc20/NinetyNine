@@ -48,7 +48,11 @@ type Options = {
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+let made = 0;
+
 export class Table {
+  /** Tells one match from the next. */
+  readonly id = ++made;
   pace: Pace;
   snapshot: Snapshot;
   private readonly seats: Seat[];
