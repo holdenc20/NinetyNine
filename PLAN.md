@@ -3,8 +3,8 @@
 Updated Dec 19, 2026
 
 **Where it stands:** steps 1 and 2 are built in [`mobile/`](mobile/) and checked in
-a browser, but not yet on an iPhone. [What's left](mobile/docs/completion.md) and
-[the design](mobile/docs/redesign.md) each have their own page.
+a browser, but not yet on an iPhone. [The whole design](mobile/docs/design.md) and
+[what's left](mobile/docs/completion.md) each have their own page.
 
 ## Summary
 
@@ -99,7 +99,7 @@ launch if people drop out at the download step.
 
 - **Free:** every mode and every bot level, with ads.
 - **Paid:** one purchase removes ads for good, on all of that person's devices.
-  Suggested price $2.99 (decision 2).
+  About $3, so $2.99 (decision 2).
 - **Where ads go:** one full-screen ad after a match ends. Never during a hand, and
   never while friends are waiting on a shared table.
 - **Friends pay for themselves.** One person's purchase removes ads on their
@@ -158,7 +158,7 @@ moderation.
 
 | Risk | What to do |
 | --- | --- |
-| People searching for "99" want a different game. The App Store's 99 card apps found so far are [the adding game](https://apps.apple.com/us/app/99-card-game/id1372306896), where the pile mustn't pass 99 | Pick a name that says what this is (decision 3) |
+| People searching for "99" want a different game. The App Store's 99 card apps found so far are [the adding game](https://apps.apple.com/us/app/99-card-game/id1372306896), where the pile mustn't pass 99 | Say what this one is in the store subtitle and screenshots (decision 3) |
 | 99 is hard to learn: the suits are the bid | Tutorial in step 2, tested on people new to it |
 | Shared tables take longer to build than expected | Solo and one-phone play can launch without them |
 | Nobody else has the app | Bots fill empty seats, so two friends are enough |
@@ -169,8 +169,9 @@ moderation.
 1. **What does "co-op versus" mean?** This plan covers friends against each other in
    version 1 and two-against-two teams after launch. If teams matter most, they
    move up to step 3 and launch moves later.
-2. **Price of the unlock.** Suggested: $2.99, once.
-3. **The name.** "99" alone will be confused with the adding game.
+2. **Price of the unlock.** Decided: about $3, once.
+3. **The name.** Decided: 99. Use the store subtitle to set it apart from the adding
+   game.
 4. **Which deck?** This project uses all 52 cards for three players. Parlett's own
    [three-player rules](https://www.pagat.com/exact/99.html) use 36 cards and nine
    tricks. Suggested: keep 52, so three and four players feel the same.

@@ -27,8 +27,8 @@ issue numbers are this repository's.
 | A. iPhone check (#4, #5) | Run it in the Simulator and on a real phone, time Hard, fix what differs | An iPhone, the older the better | A match plays through, and Hard moves in under a second |
 | B. Ten testers (#5) | Give it to about ten people | Ten people, and TestFlight, which needs Apple's developer program | Most start a second match without being asked. If not, fix solo play before C |
 | C. Friends' tables (#6) | A server that holds the cards, joining by link or QR code, bots for empty seats, rejoining | A budget for the server | Three people go from no app to the first bid in under three minutes |
-| D. Ads and the unlock (#7) | One ad after a match, the purchase, Restore | Price, App Store Connect and an ad account | A test purchase removes ads and survives a reinstall |
-| E. Launch (#8) | Name, icon, store page, privacy answers, App Review | Name, support contact | It's on the App Store |
+| D. Ads and the unlock (#7) | One ad after a match, the purchase, Restore | App Store Connect, with bank and tax details, and an ad account | A test purchase removes ads and survives a reinstall |
+| E. Launch (#8) | Store page, privacy answers, App Review | Support contact | It's on the App Store |
 | F. After launch (#9) | Four players, then teams | | |
 
 A needs nothing bought. B onwards needs Apple's developer program.
@@ -41,7 +41,7 @@ connection and the invitations.
 
 1. What "co-op versus" means: friends against each other first and teams after
    launch, as planned, or teams sooner?
-2. The price of the unlock. Suggested: $2.99, once.
+2. Decided: free with ads, and about $3, once, removes them.
 3. Decided: the app is called 99.
 4. The deck. The app uses all 52 cards, like the Python game.
 5. The bundle ID, the app's permanent name at Apple. `com.holdenc20.ninetynine` is

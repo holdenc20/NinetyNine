@@ -45,5 +45,6 @@ python scripts/play.py --shots shots  # plays the app in a browser, with picture
 | `src/app/` | One file for each screen |
 | `src/components/` | Cards, suits, buttons and other pieces |
 | `src/state/` | What's kept on the phone, and the match in progress |
-| `docs/redesign.md` | The design, why it looks this way, and what's next for it |
+| `docs/design.md` | The whole design: play, screens, look, bots and money |
+| `docs/redesign.md` | The look, why it looks this way, and what's next for it |
 | `docs/completion.md` | What's left before the App Store |
